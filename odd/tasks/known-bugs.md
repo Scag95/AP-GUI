@@ -22,8 +22,8 @@ improvements (those come later). Branch: `fix/known-bugs`. Baseline: 12 tests pa
 ## Tasks
 
 - [x] T1 — baseline: deps installed, 12/12 pass — inline — no commit
-- [ ] T2 — S1 — inline
-- [ ] T3 — S2 — inline
+- [x] T2 — S1 — inline — 984f7dc
+- [x] T3 — S2 — inline — 385d08d
 - [ ] T4 — S3 — inline
 - [ ] T5 — S4 — inline
 - [ ] T6 — S5 — inline
