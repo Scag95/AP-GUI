@@ -84,7 +84,7 @@ class PushoverDialog(QDialog):
 
         # 2.5 Número de pasos
         self.spin_steps = QSpinBox()
-        self.spin_steps.setRange(0, 100000)
+        self.spin_steps.setRange(1, 100000)
         self.spin_steps.setSingleStep(500)
         self.spin_steps.setValue(3000)
 

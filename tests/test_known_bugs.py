@@ -31,7 +31,7 @@ def test_strain_getters_accept_sign(mat, sign):
 
 # --- S2: every pushover run starts from a clean, gravity-loaded model -------
 
-def _build_cantilever_column(pm):
+def _build_cantilever_column(pm, top_to_bottom=False):
     from src.analysis.node import Node
     from src.analysis.materials import Elastic
     from src.analysis.sections import FiberSection, RectPatch
@@ -45,7 +45,8 @@ def _build_cantilever_column(pm):
     sec = FiberSection(tag=1, name="SquareSec")
     sec.add_rect_patch(RectPatch(material_tag=1, yI=-h/2, zI=-b/2, yJ=h/2, zJ=b/2, nIy=6, nIz=6))
     pm.add_section(sec)
-    pm.add_element(ForceBeamColumn(tag=1, node_i=1, node_j=2, section_tag=1,
+    ni, nj = (2, 1) if top_to_bottom else (1, 2)
+    pm.add_element(ForceBeamColumn(tag=1, node_i=ni, node_j=nj, section_tag=1,
                                    transf_tag=1, integration_points=5))
     pat = LoadPattern(tag=1, name="Lateral")
     pat.add_load(NodalLoad(tag=1, node_tag=2, fx=1000.0, fy=0.0, mz=0.0))
@@ -181,3 +182,57 @@ def test_modal_analysis_builds_model_first(reset_project_manager):
     k = 3 * E * (b * h**3 / 12) / L**3
     assert periods and len(periods) == 1
     assert periods[0] == pytest.approx(2 * math.pi * math.sqrt(m / k), rel=0.05)
+
+
+# --- S6: minor bugs ----------------------------------------------------------
+
+@pytest.fixture
+def pushover_floors():
+    """Run the pushover on a fresh cantilever, drawn upwards or downwards."""
+    from src.analysis.manager import ProjectManager
+    def run(top_to_bottom):
+        ProjectManager._instance = None
+        _build_cantilever_column(ProjectManager.instance(), top_to_bottom)
+        return _run_pushover_like_dialog()["floors"]
+    return run
+
+
+def test_floor_drift_independent_of_column_drawing_direction(pushover_floors):
+    """A column drawn top -> bottom (node_i above node_j) gave a negated drift."""
+    up = pushover_floors(False)
+    down = pushover_floors(True)
+
+    assert all(d > 0 for d in up[3.0]["disp"])
+    assert down[3.0]["disp"] == pytest.approx(up[3.0]["disp"], rel=1e-6)
+
+
+def test_pushover_rejects_zero_steps(reset_project_manager):
+    from src.analysis.opensees_translator import OpenSeesTranslator
+    pm = reset_project_manager
+    _build_cantilever_column(pm)
+    with pytest.raises(ValueError, match="steps"):
+        OpenSeesTranslator().run_pushover_analysis(2, 0.01, 0, "Patrón Definido", defined_pattern_tag=1)
+
+
+def test_pushover_dialog_requires_at_least_one_step(qapp_session):
+    from src.ui.dialogs.pushover_dialog import PushoverDialog
+    assert PushoverDialog().spin_steps.minimum() == 1
+
+
+def test_modal_load_pattern_runs_eigen_once(reset_project_manager, monkeypatch):
+    import openseespy.opensees as ops
+    from src.analysis.opensees_translator import OpenSeesTranslator
+    pm = reset_project_manager
+    _build_cantilever_column(pm)
+    pm.get_node(2).mass = [1000.0, 1000.0, 0.0]
+
+    real_eigen = ops.eigen
+    calls = []
+    def counting_eigen(*args):
+        calls.append(args)
+        return real_eigen(*args)
+    monkeypatch.setattr(ops, "eigen", counting_eigen)
+
+    res = OpenSeesTranslator().run_pushover_analysis(2, 0.01, 5, "Modal")
+    assert res
+    assert len(calls) == 1

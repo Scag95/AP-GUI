@@ -61,14 +61,16 @@ class LoadPushoverGenerator:
         floor_masses = self.manager.get_floor_masses()
 
         if self.builder.debug_file:
-            self.builder.debug_file.write("\n# --- Anañysis Modal --- \n")
+            self.builder.debug_file.write("\n# --- Analysis Modal --- \n")
 
-        lambdas = ops.eigen(n_modes)
-        self.builder.log_command('eigen', n_modes)
+        lambdas = self.builder.log_command('eigen', n_modes)
 
         periods = []
         if lambdas:
             for count, lam in enumerate(lambdas, 1):
+                if lam <= 0:
+                    print(f"[Modal] Modo {count}: autovalor no positivo ({lam}), se omite")
+                    continue
                 omega = math.sqrt(lam)
                 T = 2 * math.pi / omega
                 periods.append(T)

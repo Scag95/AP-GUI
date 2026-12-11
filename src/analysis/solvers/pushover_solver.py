@@ -314,8 +314,10 @@ class PushoverSolver:
             #2. Clacular Deriva Relativa (U-top - U_bot) de la primera columna como representante
 
             ref_col = cols[0]
-            node_top = self.manager.get_node(ref_col.node_j)
             node_bot = self.manager.get_node(ref_col.node_i)
+            node_top = self.manager.get_node(ref_col.node_j)
+            if node_bot.y > node_top.y:
+                node_bot, node_top = node_top, node_bot
 
             h_floor = abs(node_top.y - node_bot.y)
             u_top = ops.nodeDisp(node_top.tag, 1)
@@ -358,6 +360,8 @@ class PushoverSolver:
                                   defined_pattern_tag=defined_pattern_tag)
 
         #2. Configurar motor matématico
+        if n_steps < 1:
+            raise ValueError(f"The pushover needs at least 1 step (got n_steps={n_steps}).")
         incr_disp = max_disp/n_steps
         self.configurator.setup_static_analysis(control_node_tag, incr_disp)
 
@@ -540,7 +544,6 @@ class PushoverSolver:
             nuevos_fallos = [f.y_level for f in self.failure_detector.analyze(consolidated) if f.y_level not in frozen_floors]
 
             if not nuevos_fallos:
-                nuevos_fallos = [f.y_level for f in self.failure_detector.analyze(consolidated) if f.y_level not in frozen_floors]
                 break
 
             #6. Congelar la planta

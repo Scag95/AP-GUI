@@ -271,15 +271,17 @@ class MainWindow(QMainWindow):
                         dest_slider = widget.slider_step
                         #Bloqueamos sus señales parra que no hagan eco infinito y seguramos el valor no exceda sus porpios limites
                         safe_val = max(dest_slider.minimum(), min(step_index + 1, dest_slider.maximum()))
-                        dest_slider.setValue(safe_val)
+                        dest_slider.blockSignals(True)
+                        try:
+                            dest_slider.setValue(safe_val)
+                        finally:
+                            dest_slider.blockSignals(False)
 
                         if hasattr(widget, 'update_plot'):
                             #Actualizar variable fantasma de paso temporar si existe
                             if hasattr(widget, 'current_step_val'):
-                                widget.current_step_vale = safe_val
+                                widget.current_step_val = safe_val
                             widget.update_plot()
-                        
-                        dest_slider.blockSignals(False)
                     except Exception as e:
                         print(f"Error sincronizando gráfico interno MDI: {e}")
                         
