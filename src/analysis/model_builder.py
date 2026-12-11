@@ -6,10 +6,16 @@ from src.analysis.sections import FiberSection
 from src.analysis.element import ForceBeamColumn, ForceBeamColumnHinge
 from src.analysis.loads import NodalLoad, ElementLoad
 
+# Internal tags for adaptive-pushover freezing, far above user tags.
+FIX_PATTERN_TAG_BASE = 1_100_000
+CROSS_ELEMENT_TAG_BASE = 4_000_000
+
 class ModelBuilder:
     def __init__(self):
         self.manager = ProjectManager.instance()
         self.debug_file = None
+        # Truss tags for 'crosses' freezing: unique for the life of this builder.
+        self._next_cross_tag_base = CROSS_ELEMENT_TAG_BASE
 
     def log_command(self, command, *args):
         """
@@ -293,7 +299,7 @@ class ModelBuilder:
         elif method == "fix":
             # Creamos una "caja fuerte" (Pattern estático y permanente) para estas anclas
             # Usamos un ID derivado del nodo para que no choque si congelamos varias plantas
-            safe_pattern_tag = 8000 + int(deformed_state[0]["real_node_tag"])
+            safe_pattern_tag = FIX_PATTERN_TAG_BASE + int(deformed_state[0]["real_node_tag"])
             self.log_command('pattern', 'Plain', safe_pattern_tag, 1)
             
             for node_data in deformed_state:
@@ -329,7 +335,8 @@ class ModelBuilder:
                 bot_left,  top_left  = col_sorted[i]
                 bot_right, top_right = col_sorted[i + 1]
 
-                base_ele_tag = 4000000 + top_left * 100 + i * 10
+                base_ele_tag = self._next_cross_tag_base
+                self._next_cross_tag_base += 10
 
                 self.log_command('element', 'Truss', base_ele_tag + 1, bot_left,  top_right, A, mat_tag)
                 self.log_command('element', 'Truss', base_ele_tag + 2, bot_right, top_left,  A, mat_tag)

@@ -24,7 +24,7 @@ improvements (those come later). Branch: `fix/known-bugs`. Baseline: 12 tests pa
 - [x] T1 — baseline: deps installed, 12/12 pass — inline — no commit
 - [x] T2 — S1 — inline — 984f7dc
 - [x] T3 — S2 — inline — 385d08d
-- [ ] T4 — S3 — inline
+- [x] T4 — S3 — inline — 3a3e0b5
 - [ ] T5 — S4 — inline
 - [ ] T6 — S5 — inline
 - [ ] T7 — S6 — inline
@@ -35,3 +35,4 @@ improvements (those come later). Branch: `fix/known-bugs`. Baseline: 12 tests pa
 - L1: "Si, adelante. Un poco de contexto. este fue mi trabajo de fin de master, ya está presentado y aprobado. ahora como proyecto personal quiero seguir creciendolo. pero antes quiero ir arreglando los problemas y bugs que no pude detectar en su momento. por ahora enfoquemosnos en corregir los bugs, luego tratamos de mejorar la logica del programa."
 - L2: decision on S3: "Remove the option for now (Recommended)".
 - L3: Engram mirror unavailable (no memory tools in this session).
+- L4: T5 scope: pushover pattern/timeSeries tags moved to 1_000_000+, the 'fix' freeze pattern to 1_100_000+node, and cross trusses to a per-builder counter. Not changed, because the risk is low or they need a broader tag scheme (left for the logic phase): `Elastic 99999/999999`, `mat.tag+100000`, `sec.tag+10000/+20000`, and the spring ghosts `2000000/3000000+10*node`. Noted for later: the 'fix' freeze pattern uses timeSeries 1 (the user's), which does not exist when there is no pattern with tag 1.

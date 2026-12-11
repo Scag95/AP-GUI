@@ -113,3 +113,52 @@ def test_pushover_dialog_offers_only_implemented_freeze_methods(qapp_session):
     combo = dlg.freeze_method_combo
     methods = [combo.itemData(i) for i in range(combo.count())]
     assert methods == ["crosses", "spring", "fix"]
+
+
+# --- S4: internal OpenSees tags never collide with user or other internal tags
+
+def test_pushover_keeps_user_pattern_with_tag_200(reset_project_manager):
+    """The pushover used pattern/timeSeries tag 200 and removed whatever had that tag."""
+    from src.analysis.loads import LoadPattern, NodalLoad
+    import openseespy.opensees as ops
+    pm = reset_project_manager
+    _build_cantilever_column(pm)
+    gravity = LoadPattern(tag=200, name="Gravity")
+    gravity.add_load(NodalLoad(tag=2, node_tag=2, fx=0.0, fy=-10000.0, mz=0.0))
+    pm.add_pattern(gravity)
+
+    res = _run_pushover_like_dialog()
+    assert res
+
+    ops.reactions()
+    assert ops.nodeReaction(1, 2) == pytest.approx(10000.0, rel=1e-6)
+
+
+def test_crosses_on_two_floors_use_unique_truss_tags(reset_project_manager):
+    """4000000 + top*100 + i*10 repeated across floors with 11+ bays."""
+    from src.analysis.node import Node
+    from src.analysis.model_builder import ModelBuilder
+    pm = reset_project_manager
+    n_cols = 12
+    bot1 = [1001 + i for i in range(n_cols)]
+    top1 = [2001 + i for i in range(n_cols)]
+    top1[10] = 4                      # floor 1, bay 10 -> base 4000000 + 400 + 100
+    top2 = [3001 + i for i in range(n_cols)]
+    top2[0] = 5                       # floor 2, bay 0  -> base 4000000 + 500
+    for i in range(n_cols):
+        pm.add_node(Node(tag=bot1[i], x=float(i), y=0.0, fixity=[1, 1, 1]))
+        pm.add_node(Node(tag=top1[i], x=float(i), y=3.0, fixity=[0, 0, 0]))
+        pm.add_node(Node(tag=top2[i], x=float(i), y=6.0, fixity=[0, 0, 0]))
+    builder = ModelBuilder()
+    builder.build_model()
+    builder.close_debug_file()
+
+    def floor(bots, tops):
+        return {
+            "top": [{"real_node_tag": t, "def_x": float(i), "def_y": 0.0} for i, t in enumerate(tops)],
+            "bot": [{"real_node_tag": b, "def_x": float(i), "def_y": 0.0} for i, b in enumerate(bots)],
+            "story_columns": list(zip(bots, tops)),
+        }
+
+    builder.freeze_floor(floor(bot1, top1), method="crosses")
+    builder.freeze_floor(floor(top1, top2), method="crosses")  # must not raise

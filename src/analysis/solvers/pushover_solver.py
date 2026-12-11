@@ -9,6 +9,10 @@ from src.analysis.solvers.pushover_configurator import PushoverConfigurator
 from src.analysis.element import ForceBeamColumn, ForceBeamColumnHinge
 
 
+
+# Internal pattern/timeSeries tags live far above user pattern tags (1, 2, ...).
+PUSHOVER_PATTERN_TAG_BASE = 1_000_000
+
 class PushoverSolver:
     """
     Organizador del Análisis Pushover.
@@ -93,7 +97,7 @@ class PushoverSolver:
         try:
             ops.remove('loadPattern', pattern_tag)
             ops.remove('timeSeries', pattern_tag)
-        except:
+        except Exception:
             pass    
 
         #1. Definir Pattern en Opensees a través del configurador / builder
@@ -323,7 +327,7 @@ class PushoverSolver:
             results_dict["floors"][y]["shear"].append(shear_total)
             results_dict["floors"][y]["H"] = h_floor
 
-    def run_pushover(self, control_node_tag, max_disp, n_steps, load_pattern_type, failure_detector=None, frozen_floors=None, pattern_tag=200, precalc_vector=None, setup_recorders=True, defined_pattern_tag=None, reset_detector=True, progress_callback=None):
+    def run_pushover(self, control_node_tag, max_disp, n_steps, load_pattern_type, failure_detector=None, frozen_floors=None, pattern_tag=PUSHOVER_PATTERN_TAG_BASE, precalc_vector=None, setup_recorders=True, defined_pattern_tag=None, reset_detector=True, progress_callback=None):
         """
         Ejecución limpia de un Pushover Monotónico estándar.
         """
@@ -509,7 +513,7 @@ class PushoverSolver:
             if round_idx > 0:
                 self.builder.log_command('loadConst', '-time', 0.0)
 
-            current_pattern_tag = 200 + round_idx
+            current_pattern_tag = PUSHOVER_PATTERN_TAG_BASE + round_idx
             
             # Pasamos el cycle_idx actual al solver a través de un flag temporal para usarlo en el CSV
             self._current_cycle_idx = round_idx
