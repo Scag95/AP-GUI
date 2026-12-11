@@ -73,7 +73,20 @@ class AnalyzeMenu(QMenu):
 
     def run_modal(self):
         translator = OpenSeesTranslator()
-        translator.run_modal_analysis(1)
+        try:
+            periods = translator.run_modal_analysis(1)
+        except Exception as e:
+            QMessageBox.critical(self, "Error en análisis modal", f"Ocurrió un error inesperado:\n{e}")
+            return
+
+        if not periods:
+            QMessageBox.warning(
+                self, "Análisis modal",
+                "No se pudieron calcular los modos.\nComprueba que el modelo tenga masas asignadas.")
+            return
+
+        text = "\n".join(f"Modo {i}: T = {T:.4f} s" for i, T in enumerate(periods, 1))
+        QMessageBox.information(self, "Análisis modal", text)
 
 
     def show_pushover_dialog(self):

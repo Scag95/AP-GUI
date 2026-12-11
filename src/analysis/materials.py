@@ -6,13 +6,13 @@ class Material:
         self.name = name
         self.rho = rho
 
-    def get_yield_strain(self):
+    def get_yield_strain(self, sign=0):
         return None
 
-    def get_sl_strain(self):
+    def get_sl_strain(self, sign=0):
         return None
 
-    def get_nc_strain(self):
+    def get_nc_strain(self, sign=0):
         return None
 
     def to_dict(self):
@@ -39,10 +39,10 @@ class Concrete01(Material):
         self.minmax = minmax 
 
 
-    def get_sl_strain(self):
+    def get_sl_strain(self, sign=0):
         return 0.75 * 0.0035  # 75 % εcu EC8
 
-    def get_nc_strain(self):
+    def get_nc_strain(self, sign=0):
         return 1.25 * 0.0035  # 125 % εcu EC8
 
     def get_opensees_args(self):
@@ -89,7 +89,7 @@ class Steel01(Material):
         self.minmax = minmax
 
 
-    def get_yield_strain(self):
+    def get_yield_strain(self, sign=0):
         return self.Fy / self.E0
 
     def get_opensees_args(self):
@@ -362,7 +362,7 @@ class Steel02(Material):
         self.sigInit = sigInit
         self.minmax = minmax
 
-    def get_yield_strain(self):
+    def get_yield_strain(self, sign=0):
         return self.Fy / self.E0
 
     def get_opensees_args(self):

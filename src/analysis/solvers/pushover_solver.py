@@ -9,6 +9,10 @@ from src.analysis.solvers.pushover_configurator import PushoverConfigurator
 from src.analysis.element import ForceBeamColumn, ForceBeamColumnHinge
 
 
+
+# Internal pattern/timeSeries tags live far above user pattern tags (1, 2, ...).
+PUSHOVER_PATTERN_TAG_BASE = 1_000_000
+
 class PushoverSolver:
     """
     Organizador del Análisis Pushover.
@@ -93,7 +97,7 @@ class PushoverSolver:
         try:
             ops.remove('loadPattern', pattern_tag)
             ops.remove('timeSeries', pattern_tag)
-        except:
+        except Exception:
             pass    
 
         #1. Definir Pattern en Opensees a través del configurador / builder
@@ -310,8 +314,10 @@ class PushoverSolver:
             #2. Clacular Deriva Relativa (U-top - U_bot) de la primera columna como representante
 
             ref_col = cols[0]
-            node_top = self.manager.get_node(ref_col.node_j)
             node_bot = self.manager.get_node(ref_col.node_i)
+            node_top = self.manager.get_node(ref_col.node_j)
+            if node_bot.y > node_top.y:
+                node_bot, node_top = node_top, node_bot
 
             h_floor = abs(node_top.y - node_bot.y)
             u_top = ops.nodeDisp(node_top.tag, 1)
@@ -323,7 +329,7 @@ class PushoverSolver:
             results_dict["floors"][y]["shear"].append(shear_total)
             results_dict["floors"][y]["H"] = h_floor
 
-    def run_pushover(self, control_node_tag, max_disp, n_steps, load_pattern_type, failure_detector=None, frozen_floors=None, pattern_tag=200, precalc_vector=None, setup_recorders=True, defined_pattern_tag=None, reset_detector=True, progress_callback=None):
+    def run_pushover(self, control_node_tag, max_disp, n_steps, load_pattern_type, failure_detector=None, frozen_floors=None, pattern_tag=PUSHOVER_PATTERN_TAG_BASE, precalc_vector=None, setup_recorders=True, defined_pattern_tag=None, reset_detector=True, progress_callback=None):
         """
         Ejecución limpia de un Pushover Monotónico estándar.
         """
@@ -354,6 +360,8 @@ class PushoverSolver:
                                   defined_pattern_tag=defined_pattern_tag)
 
         #2. Configurar motor matématico
+        if n_steps < 1:
+            raise ValueError(f"The pushover needs at least 1 step (got n_steps={n_steps}).")
         incr_disp = max_disp/n_steps
         self.configurator.setup_static_analysis(control_node_tag, incr_disp)
 
@@ -509,7 +517,7 @@ class PushoverSolver:
             if round_idx > 0:
                 self.builder.log_command('loadConst', '-time', 0.0)
 
-            current_pattern_tag = 200 + round_idx
+            current_pattern_tag = PUSHOVER_PATTERN_TAG_BASE + round_idx
             
             # Pasamos el cycle_idx actual al solver a través de un flag temporal para usarlo en el CSV
             self._current_cycle_idx = round_idx
@@ -536,7 +544,6 @@ class PushoverSolver:
             nuevos_fallos = [f.y_level for f in self.failure_detector.analyze(consolidated) if f.y_level not in frozen_floors]
 
             if not nuevos_fallos:
-                nuevos_fallos = [f.y_level for f in self.failure_detector.analyze(consolidated) if f.y_level not in frozen_floors]
                 break
 
             #6. Congelar la planta

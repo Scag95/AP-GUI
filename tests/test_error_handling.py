@@ -59,5 +59,7 @@ def test_excessive_step_non_convergence():
     # Intentar pushover con un desplazamiento absurdamente gigante que rompa convergencia
     res = translator.run_pushover_analysis(control_node_tag=2, max_disp=100.0, n_steps=1, load_pattern_type="Uniforme")
     
-    # El análisis debe retornar o ser manejado sin crash del sistema
-    assert res is not None or True
+    # El análisis debe retornar resultados (aunque sean parciales) sin crash del sistema
+    assert isinstance(res, dict)
+    assert len(res["roof_disp"]) == len(res["base_shear"]) <= 2
+    assert "limit_states" in res

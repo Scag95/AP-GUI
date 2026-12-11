@@ -84,7 +84,7 @@ class PushoverDialog(QDialog):
 
         # 2.5 Número de pasos
         self.spin_steps = QSpinBox()
-        self.spin_steps.setRange(0, 100000)
+        self.spin_steps.setRange(1, 100000)
         self.spin_steps.setSingleStep(500)
         self.spin_steps.setValue(3000)
 
@@ -110,7 +110,12 @@ class PushoverDialog(QDialog):
         from PyQt6.QtWidgets import QHBoxLayout, QLabel
         freeze_method_layout = QHBoxLayout()
         self.freeze_method_combo = QComboBox()
-        self.freeze_method_combo.addItems(["Cruces de San Andrés", "Springs", "Node Fix (Anclaje Rígido)", "Load Pattern (Fuerzas Opuestas)"])
+        for label, method in (
+            ("Cruces de San Andrés", "crosses"),
+            ("Springs", "spring"),
+            ("Node Fix (Anclaje Rígido)", "fix"),
+        ):
+            self.freeze_method_combo.addItem(label, method)
         self.freeze_method_combo.setToolTip("Elige cómo OpenSees tratará cinemáticamente a un piso que acaba de fallar.")
         self.freeze_method_combo.currentIndexChanged.connect(self._on_freeze_method_changed)
 
@@ -291,15 +296,9 @@ class PushoverDialog(QDialog):
                 return
 
         # 2. Instanciar Translator y ejecutar
+        # The translator rebuilds the model (and its debug log) and applies gravity
+        # before every pushover run.
         translator = OpenSeesTranslator()
-
-        # Reabrir archivo existente para que registre log de pushover
-        try:
-            debug_path = os.path.join("tests", "model_debug.py") if os.path.exists("tests") else "model_debug.py"
-            translator.builder.debug_file = open(debug_path, "a", encoding="utf-8")
-            translator.builder.debug_file.write("\n\n# ====== CONFIGURACION DE PUSHOVER ======\n")
-        except Exception as e:
-            self._append_terminal(f"Aviso: No se pudo reabrir model_debug.py ({e})\n")
 
         # Activar barra de progreso y limpiar terminal
         self.btn_run.setEnabled(False)
@@ -336,15 +335,7 @@ class PushoverDialog(QDialog):
                 drf = self.spin_max_drift.value()
 
                 # Extraer método de congelamiento escogido
-                idx_method = self.freeze_method_combo.currentIndex()
-                if idx_method == 0:
-                    freeze_method = "crosses"
-                elif idx_method == 1:
-                    freeze_method = "spring"
-                elif idx_method == 2:
-                    freeze_method = "fix"
-                else:
-                    freeze_method = "load"
+                freeze_method = self.freeze_method_combo.currentData()
 
                 cross_beams = self.chk_cross_beams.isChecked()
                 cross_columns = self.chk_cross_columns.isChecked()

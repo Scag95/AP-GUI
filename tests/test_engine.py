@@ -135,4 +135,5 @@ def test_model_builder_tag_uniqueness():
     translator = OpenSeesTranslator()
     # Construcción sin excepciones por colisión
     translator.build_model()
-    assert True
+    assert sorted(ops.getNodeTags()) == list(range(1, 51))
+    assert sorted(ops.getEleTags()) == list(range(1, 50))
