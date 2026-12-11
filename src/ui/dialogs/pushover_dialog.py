@@ -291,15 +291,9 @@ class PushoverDialog(QDialog):
                 return
 
         # 2. Instanciar Translator y ejecutar
+        # The translator rebuilds the model (and its debug log) and applies gravity
+        # before every pushover run.
         translator = OpenSeesTranslator()
-
-        # Reabrir archivo existente para que registre log de pushover
-        try:
-            debug_path = os.path.join("tests", "model_debug.py") if os.path.exists("tests") else "model_debug.py"
-            translator.builder.debug_file = open(debug_path, "a", encoding="utf-8")
-            translator.builder.debug_file.write("\n\n# ====== CONFIGURACION DE PUSHOVER ======\n")
-        except Exception as e:
-            self._append_terminal(f"Aviso: No se pudo reabrir model_debug.py ({e})\n")
 
         # Activar barra de progreso y limpiar terminal
         self.btn_run.setEnabled(False)

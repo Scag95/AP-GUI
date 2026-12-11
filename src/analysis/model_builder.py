@@ -32,12 +32,19 @@ class ModelBuilder:
         
         return func(*args)
 
+    def close_debug_file(self):
+        """Close the debug log handle, if one is open."""
+        if self.debug_file:
+            self.debug_file.close()
+            self.debug_file = None
+
     def build_model(self):
         """Construye el modelo completo en OpenSees."""
         print("[OpenSees] Iniciando construcción del modelo...")
         
         # Create/Overwrite debug file
         debug_path = os.path.join("tests", "model_debug.py") if os.path.exists("tests") else "model_debug.py"
+        self.close_debug_file()
         self.debug_file = open(debug_path, "w", encoding="utf-8")
         self.debug_file.write("# Auto-generated debug script from AP-GUI\n")
         self.debug_file.write("from openseespy.opensees import *\n\n")
