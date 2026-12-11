@@ -233,14 +233,20 @@ class ModelBuilder:
                     self.log_command('eleLoad', '-ele', load.element_tag, '-type', '-beamUniform', load.wy, load.wx)
 
 
+    FREEZE_METHODS = ("crosses", "spring", "fix")
+
     def freeze_floor(self, floor_state, method="spring", cross_beams=False, cross_columns=False):
         """
         Freeze logic SRP: Recibe el estado deformado desde el Solver.
         Inyecta restricciones en el modelo (Opensees) temporalmente.
         """
 
+        if method not in self.FREEZE_METHODS:
+            raise ValueError(
+                f"Unsupported freeze method '{method}'. Expected one of: {', '.join(self.FREEZE_METHODS)}.")
+
         if not floor_state:
-            return
+            return [], []
 
         if isinstance(floor_state, list):
             deformed_state = floor_state

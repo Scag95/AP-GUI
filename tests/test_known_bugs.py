@@ -87,3 +87,29 @@ def test_pushover_without_prior_gravity_builds_model(reset_project_manager):
     assert res and len(res["roof_disp"]) > 1
     # 10 steps of 0.001 on top of the gravity state.
     assert res["roof_disp"][-1] - res["roof_disp"][0] == pytest.approx(0.009, rel=1e-6)
+
+
+# --- S3: freeze_floor rejects unsupported methods ---------------------------
+
+def test_freeze_floor_rejects_unknown_method(reset_project_manager):
+    from src.analysis.model_builder import ModelBuilder
+    pm = reset_project_manager
+    _build_cantilever_column(pm)
+    builder = ModelBuilder()
+    state = {"top": [{"real_node_tag": 2, "def_x": 0.0, "def_y": 3.0}], "bot": []}
+    with pytest.raises(ValueError, match="load"):
+        builder.freeze_floor(state, method="load")
+
+
+def test_freeze_floor_empty_state_returns_empty_pairs(reset_project_manager):
+    from src.analysis.model_builder import ModelBuilder
+    created, pairs = ModelBuilder().freeze_floor({}, method="spring")
+    assert created == [] and pairs == []
+
+
+def test_pushover_dialog_offers_only_implemented_freeze_methods(qapp_session):
+    from src.ui.dialogs.pushover_dialog import PushoverDialog
+    dlg = PushoverDialog()
+    combo = dlg.freeze_method_combo
+    methods = [combo.itemData(i) for i in range(combo.count())]
+    assert methods == ["crosses", "spring", "fix"]

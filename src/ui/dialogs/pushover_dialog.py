@@ -110,7 +110,12 @@ class PushoverDialog(QDialog):
         from PyQt6.QtWidgets import QHBoxLayout, QLabel
         freeze_method_layout = QHBoxLayout()
         self.freeze_method_combo = QComboBox()
-        self.freeze_method_combo.addItems(["Cruces de San Andrés", "Springs", "Node Fix (Anclaje Rígido)", "Load Pattern (Fuerzas Opuestas)"])
+        for label, method in (
+            ("Cruces de San Andrés", "crosses"),
+            ("Springs", "spring"),
+            ("Node Fix (Anclaje Rígido)", "fix"),
+        ):
+            self.freeze_method_combo.addItem(label, method)
         self.freeze_method_combo.setToolTip("Elige cómo OpenSees tratará cinemáticamente a un piso que acaba de fallar.")
         self.freeze_method_combo.currentIndexChanged.connect(self._on_freeze_method_changed)
 
@@ -330,15 +335,7 @@ class PushoverDialog(QDialog):
                 drf = self.spin_max_drift.value()
 
                 # Extraer método de congelamiento escogido
-                idx_method = self.freeze_method_combo.currentIndex()
-                if idx_method == 0:
-                    freeze_method = "crosses"
-                elif idx_method == 1:
-                    freeze_method = "spring"
-                elif idx_method == 2:
-                    freeze_method = "fix"
-                else:
-                    freeze_method = "load"
+                freeze_method = self.freeze_method_combo.currentData()
 
                 cross_beams = self.chk_cross_beams.isChecked()
                 cross_columns = self.chk_cross_columns.isChecked()
