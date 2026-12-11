@@ -162,3 +162,22 @@ def test_crosses_on_two_floors_use_unique_truss_tags(reset_project_manager):
 
     builder.freeze_floor(floor(bot1, top1), method="crosses")
     builder.freeze_floor(floor(top1, top2), method="crosses")  # must not raise
+
+
+# --- S5: modal analysis builds the model it analyses ------------------------
+
+def test_modal_analysis_builds_model_first(reset_project_manager):
+    """The Analyze > Modal menu ran eigen on whatever domain was left (empty here)."""
+    import math
+    from src.analysis.opensees_translator import OpenSeesTranslator
+    pm = reset_project_manager
+    _build_cantilever_column(pm)
+    m = 1000.0
+    pm.get_node(2).mass = [m, m, 0.0]
+
+    periods = OpenSeesTranslator().run_modal_analysis(1)
+
+    E, b, h, L = 2.0e11, 0.2, 0.2, 3.0
+    k = 3 * E * (b * h**3 / 12) / L**3
+    assert periods and len(periods) == 1
+    assert periods[0] == pytest.approx(2 * math.pi * math.sqrt(m / k), rel=0.05)

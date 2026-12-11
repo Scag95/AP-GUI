@@ -43,7 +43,10 @@ class OpenSeesTranslator:
         return self.pushover_solver.run_pushover(control_node_tag, max_disp, n_steps, load_pattern_type, defined_pattern_tag=defined_pattern_tag, progress_callback=progress_callback)
         
     def run_modal_analysis(self, n_modes):
-        """Delegates modal analysis to PushoverSolver (where it was moved)."""
+        """Builds the model, applies gravity and runs the modal analysis (PushoverSolver)."""
+        self.build_model()
+        if not self.run_gravity_analysis():
+            raise RuntimeError("Gravity analysis failed; the modal analysis cannot start.")
         return self.pushover_solver.run_modal_analysis(n_modes)
         
     def dump_model_to_file(self, filename="model_dump.out"):

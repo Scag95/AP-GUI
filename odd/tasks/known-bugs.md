@@ -25,7 +25,7 @@ improvements (those come later). Branch: `fix/known-bugs`. Baseline: 12 tests pa
 - [x] T2 — S1 — inline — 984f7dc
 - [x] T3 — S2 — inline — 385d08d
 - [x] T4 — S3 — inline — 3a3e0b5
-- [ ] T5 — S4 — inline
+- [x] T5 — S4 — inline — 0fec2e6
 - [ ] T6 — S5 — inline
 - [ ] T7 — S6 — inline
 - [ ] T8 — S7 — inline
