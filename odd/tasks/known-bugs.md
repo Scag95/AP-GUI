@@ -26,9 +26,9 @@ improvements (those come later). Branch: `fix/known-bugs`. Baseline: 12 tests pa
 - [x] T3 — S2 — inline — 385d08d
 - [x] T4 — S3 — inline — 3a3e0b5
 - [x] T5 — S4 — inline — 0fec2e6
-- [ ] T6 — S5 — inline
-- [ ] T7 — S6 — inline
-- [ ] T8 — S7 — inline
+- [x] T6 — S5 — inline — b59ebff
+- [x] T7 — S6 — inline — 2841c0c
+- [x] T8 — S7 — inline — 64f58d1
 
 ## Log
 
@@ -36,3 +36,4 @@ improvements (those come later). Branch: `fix/known-bugs`. Baseline: 12 tests pa
 - L2: decision on S3: "Remove the option for now (Recommended)".
 - L3: Engram mirror unavailable (no memory tools in this session).
 - L4: T5 scope: pushover pattern/timeSeries tags moved to 1_000_000+, the 'fix' freeze pattern to 1_100_000+node, and cross trusses to a per-builder counter. Not changed, because the risk is low or they need a broader tag scheme (left for the logic phase): `Elastic 99999/999999`, `mat.tag+100000`, `sec.tag+10000/+20000`, and the spring ghosts `2000000/3000000+10*node`. Noted for later: the 'fix' freeze pattern uses timeSeries 1 (the user's), which does not exist when there is no pattern with tag 1.
+- L5: all tasks done; final suite 34/34 passing. main_window slider sync (T7) has no automated test (it needs the MDI window); covered by reading the handler code.
